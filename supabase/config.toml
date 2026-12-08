@@ -1,0 +1,31 @@
+project_id = "rzkeakuieckulbaabjbd"
+
+[functions.preview-transactional-email]
+verify_jwt = false
+
+[functions.append-waitlist-to-sheet]
+verify_jwt = false
+
+[functions.send-welcome-via-gmail]
+verify_jwt = false
+
+[functions.send-workshop-signup-via-gmail]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.payments-webhook]
+verify_jwt = false
+
+[functions.verify-checkout-session]
+verify_jwt = false
+
+[functions.send-booking-notification-gmail]
+verify_jwt = false
+
+[functions.notify-waitlist-signup]
+verify_jwt = false
+
+[functions.handle-email-events]
+verify_jwt = false
