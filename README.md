@@ -49,4 +49,3 @@ Any static host works (Vercel, Netlify, Cloudflare Pages). Settings:
 
 - The Supabase project (`rzkeakuieckulbaabjbd`) runs on Lovable Cloud.
 - The edge functions call Stripe, Gmail, Google Sheets and email through Lovable's connector gateway using `LOVABLE_API_KEY`. They keep working while that project and key stay active.
-- The profile photo `src/assets/sanjida-alam.jpeg` is a placeholder. Replace it with the real photo (same file name).
