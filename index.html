@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // The Swiss AI Dialogue feedback form is a standalone page. If the host sends its
+      // address to the app, hand over to the static file before the app (and its
+      // third-party scripts) loads, so the anonymous form stays free of them.
+      if (/^\/feedback\/swiss-ai-dialogue-01\/?$/.test(location.pathname)) {
+        location.replace("/feedback/swiss-ai-dialogue-01/index.html" + location.search);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Traidupp — AI Training for Non-Technical Professionals</title>
     <meta name="description" content="Traidupp closes the gap between AI deployed and AI actually working — role-specific training for finance, legal, marketing, HR, operations and consulting teams." />
