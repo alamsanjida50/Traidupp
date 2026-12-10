@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swiss AI Dialogue 01: your feedback</title>
+<meta name="claude:search" content="A one-question-per-screen feedback form for an evening event series, with star ratings, number scales, single choices and short text answers. It runs on a warm ivory page with a thin progress bar and a final contribution question. Similar to a Tally or Typeform survey.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory:#F4EFE6; --ink:#14110F; --ultra:#2A1BD6; --stone:#5F5A52; --rule:#DAD4C8;
+    --serif:"Instrument Serif", Georgia, serif;
+    --sans:"Instrument Sans", system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--ivory);color:var(--ink);font:400 18px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{min-height:100%;max-width:720px;margin:0 auto;padding:24px 24px 32px;display:flex;flex-direction:column}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+  .lock{display:flex;align-items:baseline;gap:10px}
+  .num{font:700 30px/1 var(--sans);color:var(--ultra);letter-spacing:-.02em}
+  .series{font:700 18px/1.1 var(--sans)}
+  .label{font:500 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--stone)}
+  .bar{height:2px;background:var(--rule);margin-top:-1px}
+  .bar i{display:block;height:100%;width:0;background:var(--ultra);transition:width .35s ease}
+  main{flex:1;display:flex;align-items:center;padding:40px 0}
+  .step{display:none;width:100%;animation:in .35s ease}
+  .step.on{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .qn{font:500 13px/1 var(--mono);color:var(--ultra);letter-spacing:.08em;margin-bottom:14px}
+  h1,h2{font:400 clamp(30px,6vw,44px)/1.12 var(--serif);margin:0 0 14px;letter-spacing:-.01em}
+  h1 em,h2 em{color:var(--ultra)}
+  p.lead{color:var(--stone);margin:0 0 28px;max-width:34em}
+  .hint{font:500 12px/1.4 var(--mono);color:var(--stone);text-transform:uppercase;letter-spacing:.06em;margin-top:14px}
+  /* scales */
+  .scale{display:flex;flex-wrap:wrap;gap:8px}
+  .scale button{flex:1 1 0;min-width:44px;height:56px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:700 20px/1 var(--sans);border-radius:2px;cursor:pointer;transition:background .15s,color .15s}
+  .scale.nps button{min-width:38px;height:52px;font-size:17px}
+  .scale button:hover{background:rgba(42,27,214,.08)}
+  .scale button[aria-pressed="true"]{background:var(--ultra);border-color:var(--ultra);color:var(--ivory)}
+  .ends{display:flex;justify-content:space-between;margin-top:10px}
+  .stars{display:flex;gap:6px}
+  .stars button{background:none;border:0;padding:4px;cursor:pointer;line-height:0}
+  .stars svg{width:48px;height:48px;fill:none;stroke:var(--ink);stroke-width:1.4;transition:fill .15s,stroke .15s}
+  .stars button.lit svg{fill:var(--ultra);stroke:var(--ultra)}
+  /* choices */
+  .choices{display:grid;gap:10px}
+  .choice{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;border:1px solid var(--rule);background:transparent;color:var(--ink);font:600 17px/1.3 var(--sans);border-radius:2px;cursor:pointer;transition:border-color .15s,background .15s}
+  .choice:hover{border-color:var(--ink)}
+  .choice .k{font:500 12px/1 var(--mono);color:var(--stone);border:1px solid var(--rule);padding:5px 7px;border-radius:2px}
+  .choice[aria-pressed="true"]{border-color:var(--ultra);background:rgba(42,27,214,.06)}
+  .choice[aria-pressed="true"] .k{background:var(--ultra);border-color:var(--ultra);color:var(--ivory)}
+  /* inputs */
+  textarea,input[type=text],input[type=email]{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;color:var(--ink);font:400 20px/1.45 var(--sans);padding:10px 0;outline:none;resize:none;border-radius:0}
+  textarea:focus,input:focus{border-bottom:2px solid var(--ultra)}
+  textarea{min-height:120px}
+  .field{margin-top:18px}
+  .field label{display:block}
+  .reveal{display:none;margin-top:18px}
+  .reveal.on{display:block;animation:in .3s ease}
+  .tick{display:flex;gap:12px;align-items:flex-start;margin-top:18px;font-size:16px;cursor:pointer}
+  .tick input{width:22px;height:22px;accent-color:var(--ultra);margin-top:2px;flex:none}
+  .note{font-size:15px;color:var(--stone);margin-top:14px;max-width:34em}
+  /* nav */
+  .nav{display:flex;align-items:center;gap:14px;margin-top:32px}
+  .btn{appearance:none;border:0;background:var(--ultra);color:var(--ivory);font:700 17px/1 var(--sans);padding:17px 26px;border-radius:2px;cursor:pointer}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .ghost{background:none;border:0;color:var(--stone);font:500 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;cursor:pointer;padding:10px 4px}
+  .back{appearance:none;background:transparent;border:1px solid var(--ink);color:var(--ink);font:700 17px/1 var(--sans);padding:16px 22px;border-radius:2px;cursor:pointer}
+  .back:hover{background:rgba(42,27,214,.08)}
+  @media (pointer:coarse){#enterhint{display:none!important}}
+  [hidden]{display:none!important}
+  .err{color:var(--ultra);font-size:15px;margin-top:12px;min-height:1em}
+  footer{border-top:1px solid var(--rule);padding-top:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .next{border-top:1px solid var(--ink);margin-top:28px;padding-top:16px}
+  .next a{color:var(--ultra);font-weight:700;text-decoration:none;border-bottom:1px solid var(--ultra)}
+  @media (max-width:520px){
+    body{font-size:17px}
+    .wrap{padding:18px 18px 24px}
+    main{align-items:flex-start;padding-top:32px}
+    .stars svg{width:42px;height:42px}
+    .scale.nps{display:grid;grid-template-columns:repeat(6,1fr)}
+    .nav{position:sticky;bottom:0;background:var(--ivory);padding:12px 0 calc(8px + env(safe-area-inset-bottom))}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="lock"><span class="num">01</span><span class="series">Swiss AI Dialogue</span></div>
+      <div class="label" style="margin-top:6px">Road to Geneva 2027</div>
+    </div>
+    <div class="label" id="counter" aria-live="polite"></div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="progress"></i></div>
+
+  <main>
+  <form id="f" novalidate autocomplete="off">
+
+    <!-- Opening -->
+    <section class="step on" data-kind="intro">
+      <div class="qn">YOUR FEEDBACK</div>
+      <h1>How did the first edition <em>work</em> for you?</h1>
+      <p class="lead">Thank you for joining Swiss AI Dialogue 01 at Impact Hub Geneva, ahead of the Global AI Summit in Geneva, 2027. Your answers are anonymous, and your feedback will help us make this series useful for you. It takes about two minutes.</p>
+      <div class="nav"><button type="button" class="btn" data-next>Start</button></div>
+    </section>
+
+    <!-- Q1 -->
+    <section class="step" data-q="experience" data-required>
+      <div class="qn">01</div>
+      <h2>How was your experience at the first edition?</h2>
+      <div class="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars" data-stars></div>
+      <div class="hint" data-starlabel>Tap a star</div>
+    </section>
+
+    <!-- Q2 -->
+    <section class="step" data-q="ai_safety_question" data-required>
+      <div class="qn">02</div>
+      <h2>How useful was the question proposed on AI safety?</h2>
+      <div class="scale" data-scale="1-5"></div>
+      <div class="ends label"><span>Not useful</span><span>Very useful</span></div>
+    </section>
+
+    <!-- Q3 -->
+    <section class="step" data-q="apertus_showcase" data-required>
+      <div class="qn">03</div>
+      <h2>How useful was the Apertus showcase?</h2>
+      <div class="scale" data-scale="1-5"></div>
+      <div class="ends label"><span>Not useful</span><span>Very useful</span></div>
+    </section>
+
+    <!-- Q4 -->
+    <section class="step" data-q="fireside_chat" data-required>
+      <div class="qn">04</div>
+      <h2>How useful was the fireside chat with André Schneider?</h2>
+      <div class="scale" data-scale="1-5"></div>
+      <div class="ends label"><span>Not useful</span><span>Very useful</span></div>
+    </section>
+
+    <!-- Q5 -->
+    <section class="step" data-q="summit_relevance" data-required>
+      <div class="qn">05</div>
+      <h2>Did the evening help you think about what Switzerland can expect from the Global AI Summit in Geneva, 2027?</h2>
+      <div class="scale" data-scale="1-5"></div>
+      <div class="ends label"><span>Not at all</span><span>A great deal</span></div>
+    </section>
+
+    <!-- Q6 -->
+    <section class="step" data-q="recommend" data-required>
+      <div class="qn">06</div>
+      <h2>How likely are you to recommend Swiss AI Dialogue to a colleague?</h2>
+      <div class="scale nps" data-scale="0-10"></div>
+      <div class="ends label"><span>Not likely</span><span>Very likely</span></div>
+    </section>
+
+    <!-- Q7 -->
+    <section class="step" data-q="next_topic" data-required data-other="Something else">
+      <div class="qn">07</div>
+      <h2>Which topic should a future edition take on?</h2>
+      <div class="choices" data-choices='["AI governance and trust","AI at work and in learning","Swiss open models","Large organisations working with smaller teams","Something else"]'></div>
+      <div class="reveal" data-reveal>
+        <label class="label" for="next_topic_other">Tell us more</label>
+        <input type="text" id="next_topic_other" name="next_topic_other" maxlength="300" placeholder="Your topic">
+      </div>
+    </section>
+
+    <!-- Q8 -->
+    <section class="step" data-q="ask_of_summit">
+      <div class="qn">08</div>
+      <h2>What should Geneva ask of the 2027 Summit?</h2>
+      <textarea name="ask_of_summit" maxlength="1500" placeholder="Type your answer here" aria-label="What should Geneva ask of the 2027 Summit?"></textarea>
+      <div class="hint">Optional. We may share answers in an anonymous summary.</div>
+    </section>
+
+    <!-- Q9 -->
+    <section class="step" data-q="change_next_time">
+      <div class="qn">09</div>
+      <h2>What one thing should we change next time?</h2>
+      <textarea name="change_next_time" maxlength="1500" placeholder="Type your answer here" aria-label="What one thing should we change next time?"></textarea>
+      <div class="hint">Optional</div>
+    </section>
+
+    <!-- Q10 -->
+    <section class="step" data-q="support" data-multi>
+      <div class="qn">10</div>
+      <h2>How would you like to support the series?</h2>
+      <p class="lead" style="margin-bottom:20px">We want this dialogue to continue, to help make AI adoption safe in every domain and to carry these conversations to the Summit. Your support makes that possible.</p>
+      <div class="choices" data-choices='["Sponsor an edition","Become a patron of the series","Present a frontier technology showcase","Share a thought, no commitment"]'></div>
+      <div class="hint">Choose any that apply. Optional.</div>
+
+      <div class="reveal" data-reveal="other">
+        <label class="note" style="display:block;color:var(--ink)" for="support_other">If you have a thought on how the series could continue, you are welcome to share it here. Nothing is expected.</label>
+        <textarea id="support_other" maxlength="1000" placeholder="Type your answer here" style="min-height:90px"></textarea>
+      </div>
+
+      <div class="reveal" data-reveal="contact">
+        <p class="note" data-reveal-text></p>
+        <div class="field"><label class="label" for="c_name">Name</label><input type="text" id="c_name" maxlength="120" autocomplete="name"></div>
+        <div class="field"><label class="label" for="c_email">Email</label><input type="email" id="c_email" maxlength="200" autocomplete="email" inputmode="email"></div>
+        <label class="tick"><input type="checkbox" id="c_consent"><span>Traidupp may use my name and email to contact me about this. They are stored apart from my feedback answers, which stay anonymous.</span></label>
+      </div>
+      <div class="err" data-err aria-live="polite"></div>
+    </section>
+
+    <!-- Thank you -->
+    <section class="step" data-kind="done">
+      <div class="qn">THANK YOU</div>
+      <h1>Your feedback is <em>in</em>.</h1>
+      <p class="lead">We read every answer and will use it to shape the next editions.</p>
+      <div class="next">
+        <div class="label" style="color:var(--ultra);margin-bottom:8px">Next</div>
+        <p style="margin:0">Swiss AI Dialogue 02, Tuesday 26 January 2027, 18:30, Geneva.<br><a href="https://luma.com/es1ww0hs" target="_blank" rel="noopener">Register for edition 02</a></p>
+      </div>
+    </section>
+
+    <div class="nav" id="nav" hidden>
+      <button type="button" class="back" id="back" aria-label="Back to the previous question">Back</button>
+      <button type="button" class="btn" id="ok">OK</button>
+      <span class="hint" id="enterhint">or press Enter</span>
+    </div>
+  </form>
+  </main>
+
+  <footer>
+    <span class="label">Swiss AI Dialogue 01</span>
+    <span class="label">Anonymous feedback</span>
+  </footer>
+</div>
+
+<script>
+/* ===== Settings =====
+   ENDPOINT: the Google Apps Script web app URL that writes to the Google Sheet.
+   Leave empty to run in preview mode (answers are logged to the console only).
+   On the Traidupp site, Vite fills it from the PUBLIC_FEEDBACK_ENDPOINT environment
+   variable at build time; anything that is not an https URL counts as empty. */
+const ENDPOINT_FROM_ENV = "%PUBLIC_FEEDBACK_ENDPOINT%";
+const ENDPOINT = /^https:\/\//.test(ENDPOINT_FROM_ENV) ? ENDPOINT_FROM_ENV : "";
+const EDITION = "01";
+
+(function(){
+  const form = document.getElementById('f');
+  const steps = [...form.querySelectorAll('.step')];
+  const qSteps = steps.filter(s => s.dataset.q);
+  const nav = document.getElementById('nav'), ok = document.getElementById('ok'), back = document.getElementById('back');
+  const counter = document.getElementById('counter'), progress = document.getElementById('progress');
+  const answers = {};
+  let i = 0, sending = false;
+
+  const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+  const starWords = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
+
+  // Build star ratings
+  form.querySelectorAll('[data-stars]').forEach(box => {
+    const step = box.closest('.step'), lbl = step.querySelector('[data-starlabel]');
+    for (let n = 1; n <= 5; n++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.innerHTML = star; b.setAttribute('role','radio');
+      b.setAttribute('aria-label', n + (n === 1 ? ' star' : ' stars'));
+      b.addEventListener('click', () => {
+        answers[step.dataset.q] = n;
+        [...box.children].forEach((c, k) => { c.classList.toggle('lit', k < n); c.setAttribute('aria-checked', k === n - 1); });
+        lbl.textContent = starWords[n];
+        autoNext();
+      });
+      box.appendChild(b);
+    }
+  });
+
+  // Build number scales
+  form.querySelectorAll('[data-scale]').forEach(box => {
+    const step = box.closest('.step');
+    const [a, z] = box.dataset.scale.split('-').map(Number);
+    for (let n = a; n <= z; n++) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', () => {
+        answers[step.dataset.q] = n;
+        [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b));
+        autoNext();
+      });
+      box.appendChild(b);
+    }
+  });
+
+  // Build choices (single, multi for Q10, and the price chips inside Q10)
+  const CONTACT_FOR = {
+    "Sponsor an edition":"sponsoring an edition",
+    "Become a patron of the series":"becoming a patron",
+    "Present a frontier technology showcase":"presenting a showcase"
+  };
+  answers.support = [];
+  form.querySelectorAll('[data-choices]').forEach(box => {
+    const step = box.closest('.step');
+    const opts = JSON.parse(box.dataset.choices);
+    const isPrice = box.hasAttribute('data-price');
+    const isMulti = step.hasAttribute('data-multi') && !isPrice;
+    opts.forEach((o, k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'choice'; b.setAttribute('aria-pressed','false');
+      const key = document.createElement('span'); key.className = 'k'; key.textContent = String.fromCharCode(65 + k);
+      const t = document.createElement('span'); t.textContent = o;
+      b.append(key, t);
+      b.addEventListener('click', () => {
+        if (isPrice) {
+          answers.would_pay = o;
+          [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b));
+        } else if (isMulti) {
+          const on = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', on);
+          const list = answers.support;
+          if (on) list.push(o); else list.splice(list.indexOf(o), 1);
+          syncSupport(step);
+        } else {
+          answers[step.dataset.q] = o;
+          [...box.children].forEach(c => c.setAttribute('aria-pressed', c === b));
+          if (step.dataset.other !== undefined) {
+            const reveal = step.querySelector('[data-reveal]');
+            const open = o === step.dataset.other;
+            reveal.classList.toggle('on', open);
+            if (open) reveal.querySelector('input').focus(); else autoNext();
+          } else autoNext();
+        }
+        update();
+      });
+      box.appendChild(b);
+    });
+  });
+
+  function syncSupport(step){
+    const list = answers.support;
+    step.querySelector('[data-reveal="other"]').classList.toggle('on', list.includes('Share a thought, no commitment'));
+    const roles = list.filter(x => CONTACT_FOR[x]).map(x => CONTACT_FOR[x]);
+    const showContact = roles.length > 0 || list.includes('Share a thought, no commitment');
+    step.querySelector('[data-reveal="contact"]').classList.toggle('on', showContact);
+    step.querySelector('[data-reveal-text]').textContent = roles.length
+      ? 'Leave your name and email, and we will be in touch about ' + joinWords(roles) + '.'
+      : 'If you would like a reply, leave your name and email. Otherwise you can leave these blank.';
+  }
+  function joinWords(a){ return a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+
+  function autoNext(){ update(); setTimeout(() => { if (valid()) go(1); }, 320); }
+
+  function cur(){ return steps[i]; }
+
+  function contactRequired(){ return answers.support.some(x => CONTACT_FOR[x]); }
+  function contactGiven(){
+    return document.getElementById('c_name').value.trim() !== '' || document.getElementById('c_email').value.trim() !== '';
+  }
+  function sendContact(){ return contactRequired() || (answers.support.includes('Share a thought, no commitment') && contactGiven()); }
+
+  function valid(){
+    const s = cur();
+    if (s.hasAttribute('data-required') && answers[s.dataset.q] === undefined) return false;
+    return true;
+  }
+
+  function checkContact(){
+    const err = cur().querySelector('[data-err]');
+    if (!err) return true;
+    err.textContent = '';
+    if (!sendContact()) return true;
+    const name = document.getElementById('c_name').value.trim();
+    const email = document.getElementById('c_email').value.trim();
+    const consent = document.getElementById('c_consent').checked;
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please add your name and a valid email so we can reach you.'; return false; }
+    if (!consent) { err.textContent = 'Please tick the box so we can contact you.'; return false; }
+    return true;
+  }
+
+  function update(){
+    const s = cur(), kind = s.dataset.kind;
+    nav.hidden = !!kind;
+    const qi = qSteps.indexOf(s);
+    counter.textContent = qi >= 0 ? (qi + 1) + ' of ' + qSteps.length : '';
+    progress.style.width = (kind === 'done' ? 100 : qi >= 0 ? (qi / qSteps.length) * 100 : 0) + '%';
+    const last = qi === qSteps.length - 1;
+    ok.textContent = sending ? 'Sending' : last ? 'Submit' : 'OK';
+    ok.disabled = !valid() || sending;
+    back.hidden = qi < 0;
+    document.getElementById('enterhint').hidden = s.querySelector('textarea') !== null;
+  }
+
+  function go(d){
+    const s = cur();
+    if (d > 0 && s.dataset.q && !valid()) return;
+    if (d > 0 && qSteps.indexOf(s) === qSteps.length - 1) { submit(); return; }
+    const n = i + d;
+    if (n < 0 || n >= steps.length) return;
+    s.classList.remove('on'); i = n; cur().classList.add('on');
+    update();
+    const f = cur().querySelector('textarea');
+    if (f && window.matchMedia('(min-width:521px)').matches) f.focus();
+    window.scrollTo({top:0});
+  }
+
+  async function post(payload){
+    if (!ENDPOINT) { console.log('[preview] would send', payload); return; }
+    // text/plain avoids a CORS preflight; Apps Script reads e.postData.contents
+    await fetch(ENDPOINT, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+  }
+
+  async function submit(){
+    if (sending || !checkContact()) return;
+    sending = true; update();
+    const feedback = {
+      type: 'feedback', edition: EDITION,
+      experience: answers.experience,
+      ai_safety_question: answers.ai_safety_question,
+      apertus_showcase: answers.apertus_showcase,
+      fireside_chat: answers.fireside_chat,
+      summit_relevance: answers.summit_relevance,
+      recommend: answers.recommend,
+      next_topic: answers.next_topic,
+      next_topic_other: answers.next_topic === 'Something else' ? document.getElementById('next_topic_other').value.trim() : '',
+      ask_of_summit: form.ask_of_summit.value.trim(),
+      change_next_time: form.change_next_time.value.trim(),
+      support_other: !sendContact() && answers.support.includes('Share a thought, no commitment') ? document.getElementById('support_other').value.trim() : ''
+    };
+    try {
+      await post(feedback);
+      if (sendContact()) {
+        // Sent separately, with no link to the feedback row, so feedback stays anonymous.
+        await post({ type:'contact', edition: EDITION,
+          interest: answers.support.filter(x => CONTACT_FOR[x] || x === 'Share a thought, no commitment').join('; '),
+          note: answers.support.includes('Share a thought, no commitment') ? document.getElementById('support_other').value.trim() : '',
+          name: document.getElementById('c_name').value.trim(),
+          email: document.getElementById('c_email').value.trim(), consent: 'yes' });
+      }
+      sending = false;
+      cur().classList.remove('on'); i = steps.length - 1; cur().classList.add('on'); update();
+    } catch (e) {
+      sending = false; update();
+      cur().querySelector('[data-err]').textContent = 'Something went wrong. Please check your connection and try again.';
+    }
+  }
+
+  ok.addEventListener('click', () => go(1));
+  back.addEventListener('click', () => go(-1));
+  form.querySelector('[data-next]').addEventListener('click', () => go(1));
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('input', update);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.shiftKey) return;
+    if (e.target.tagName === 'TEXTAREA') return;
+    if (cur().dataset.kind === 'done') return;
+    e.preventDefault(); go(1);
+  });
+  update();
+})();
+</script>
+</body>
+</html>
